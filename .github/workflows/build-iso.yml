@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup runner
-        uses: projectbluefin/actions/bootc-build/setup-runner@9eccc77361d4e1bdc8c412dd3b6573d8680d2246 # v1
+        uses: projectbluefin/actions/bootc-build/setup-runner@84098794cbdad50481b882d10769899f7986ee97 # v1
         with:
           storage-backend: btrfs
           native-overlay: "true"
