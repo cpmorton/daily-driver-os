@@ -28,6 +28,9 @@ elif kind == "packages":
     for script in ("build/70-daily-driver.sh", "build/75-claude.sh"):
         for m in re.finditer(r"^\s*dnf5 install -y (.+)$", joined(script), re.M):
             print(*m.group(1).split(), sep="\n")
+        # copr_install_isolated <owner/project> <package>...
+        for m in re.finditer(r"^\s*copr_install_isolated \S+ (.+)$", joined(script), re.M):
+            print(*m.group(1).split(), sep="\n")
 elif kind == "units":
     text = joined("build/70-daily-driver.sh")
     for m in re.finditer(r"^\s*systemctl (?:--global )?(?:enable|disable|mask) ([^\n]+)$", text, re.M):

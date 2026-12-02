@@ -7,7 +7,7 @@
 
 # Create an encrypted (LUKS) systemd-homed user with rootless-podman subids, and optionally their dotfiles repository.
 [group('Daily driver')]
-homed-user user size="100G" dotfiles="":
+homed-user user size="100G" dotfiles="" shell="/usr/bin/zsh":
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -18,12 +18,18 @@ homed-user user size="100G" dotfiles="":
         exit 1
     fi
 
+    if ! grep -qxF "{{ shell }}" /etc/shells; then
+        echo "shell: {{ shell }} isn't in /etc/shells" >&2
+        exit 1
+    fi
+
     # Idempotent: an existing user only gets its subordinate IDs checked.
     if homectl inspect "{{ user }}" >/dev/null 2>&1; then
         echo "{{ user }} already exists; checking its subordinate IDs only."
     else
         # Explicit size, so several homed users don't race for the free space.
-        sudo homectl create "{{ user }}" --storage=luks --disk-size="{{ size }}"
+        # zsh by default (decision 0026); its settings come from their dotfiles.
+        sudo homectl create "{{ user }}" --storage=luks --disk-size="{{ size }}" --shell="{{ shell }}"
     fi
     sudo /usr/libexec/daily-driver/ensure-subids "{{ user }}"
     if [[ -n "{{ dotfiles }}" ]]; then
