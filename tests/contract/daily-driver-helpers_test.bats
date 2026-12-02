@@ -212,13 +212,14 @@ first_users() {
 @test "first-users: creates default users with their UID, shell and password rule" {
 	write_defaults
 	import_defaults
-	printf '/bin/bash\n/bin/zsh\n' >"${BATS_TEST_TMPDIR}/shells"
+	printf '/bin/bash\n/bin/zsh\n/usr/bin/zsh\n' >"${BATS_TEST_TMPDIR}/shells"
 	# chris: create, Enter (at the keyboard). violet: create, Enter (defaults
 	# say someone else types it, so she must change it). No more users.
 	first_users <<<$'c\n\nc\n\nn'
 	[ "$status" -eq 0 ]
 	grep -qxF 'homectl create chris --real-name=Chris M --storage=luks --disk-size=200G --uid=60101 --shell=/bin/zsh --password-change-now=no' "${CALLS}"
-	grep -qxF 'homectl create violet --real-name=violet --storage=luks --disk-size=100G --password-change-now=yes' "${CALLS}"
+	# violet names no shell: zsh, the image's default for new users.
+	grep -qxF 'homectl create violet --real-name=violet --storage=luks --disk-size=100G --shell=/usr/bin/zsh --password-change-now=yes' "${CALLS}"
 	grep -qx 'ensure-subids ' "${CALLS}"
 	# chris's dotfiles wait for his first login; violet has none.
 	[ "$(cat "${SANDBOX}/var/lib/daily-driver/dotfiles/chris")" = chris-gh ]
@@ -254,7 +255,16 @@ first_users() {
 	[ "$status" -eq 0 ]
 	grep -qxF 'homectl create chris --real-name=Chris M --storage=luks --disk-size=50G --password-change-now=no' "${CALLS}"
 	[ "$(grep -c '^homectl create' "${CALLS}")" -eq 1 ]
+	# No zsh in this sandbox's /etc/shells, so homectl's own default.
+	[[ "$output" == *"/usr/bin/zsh isn't installed here"* ]]
 	[ ! -e "${SANDBOX}/var/lib/daily-driver/dotfiles/chris" ]
+}
+
+@test "first-users: with no defaults, a typed user gets zsh" {
+	echo /usr/bin/zsh >"${BATS_TEST_TMPDIR}/shells"
+	first_users <<<$'\nchris\nChris M\n50\n\nn'
+	[ "$status" -eq 0 ]
+	grep -qxF 'homectl create chris --real-name=Chris M --storage=luks --disk-size=50G --shell=/usr/bin/zsh --password-change-now=no' "${CALLS}"
 }
 
 @test "first-users: with no defaults, a typed dotfiles repository is checked and kept" {

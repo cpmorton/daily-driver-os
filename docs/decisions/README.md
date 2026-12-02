@@ -32,6 +32,7 @@ supersede a record with a new one and mark the old one's status.
 | 0023 | [Stable releases carry a placeholder SBOM, not an inline Syft scan](0023-release-without-inline-sbom.md) | Superseded by 0025 |
 | 0024 | [Dotfiles apply themselves at login and stay current](0024-dotfiles-apply-themselves.md) | Accepted |
 | 0025 | [Trunk-based releases: promote a signed digest, record it as a tag](0025-trunk-based-releases.md) | Accepted |
+| 0026 | [zsh, Neovim, Starship and mise in the image; zsh for new users](0026-shell-and-editor.md) | Accepted |
 
 ## Template
 
