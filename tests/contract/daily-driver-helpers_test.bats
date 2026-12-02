@@ -262,7 +262,7 @@ first_users() {
 
 @test "first-users: with no defaults, a typed user gets zsh" {
 	echo /usr/bin/zsh >"${BATS_TEST_TMPDIR}/shells"
-	first_users <<<$'\nchris\nChris M\n50\n\nn'
+	first_users <<<$'\nchris\nChris M\n50\n\ny\nn'
 	[ "$status" -eq 0 ]
 	grep -qxF 'homectl create chris --real-name=Chris M --storage=luks --disk-size=50G --shell=/usr/bin/zsh --password-change-now=no' "${CALLS}"
 }
