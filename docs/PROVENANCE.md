@@ -51,9 +51,18 @@ includes `devmode`) and `system_files/nvidia/`.
 | `tpm2-tools` | Fedora | 70 | dracut adds TPM2 unlock to the initramfs only when it's installed. [0021](decisions/0021-encrypted-root.md) |
 | `libfido2` | Fedora | 70 | Security-key (YubiKey) unlock in the initramfs. [0021](decisions/0021-encrypted-root.md) |
 | `zstd` | Fedora | 70 | Compresses home images for `ujust backup-home`. [0022](decisions/0022-home-backup-and-restore.md) |
+| `zsh` | Fedora | 70 | Login shell for new daily users; their dotfiles configure it. [0026](decisions/0026-shell-and-editor.md) |
+| `neovim` | Fedora | 70 | Editor; LazyVim and its plugins come from each user's dotfiles. [0026](decisions/0026-shell-and-editor.md) |
+| `ripgrep` | Fedora | 70 | `rg`: search, used by LazyVim's pickers. [0026](decisions/0026-shell-and-editor.md) |
+| `fd-find` | Fedora | 70 | `fd`: file finding, used by LazyVim's pickers and fzf. [0026](decisions/0026-shell-and-editor.md) |
+| `lazygit` | Fedora | 70 | Git UI, LazyVim's default. [0026](decisions/0026-shell-and-editor.md) |
+| `tree-sitter-cli` | Fedora | 70 | Builds parsers for Neovim's tree-sitter. [0026](decisions/0026-shell-and-editor.md) |
+| `starship` | COPR `atim/starship`, enabled only for the install | 70 | Prompt for zsh and bash. [0026](decisions/0026-shell-and-editor.md) |
+| `mise` | COPR `jdxcode/mise`, enabled only for the install | 70 | Per-user language versions (Python, Node, uv); each project pins its own. [0026](decisions/0026-shell-and-editor.md) |
 | `claude-code` | Anthropic's repository (`downloads.claude.ai/claude-code/rpm/stable`) | 75 | Claude Code CLI. [0012](decisions/0012-claude.md) |
 
-All three third-party repositories are disabled again before the phase ends.
+All three third-party repositories, and the two COPRs, are disabled again
+before the phase ends.
 Everything else comes from the base image or upstream's phases: `rpm -qa` on
 a machine lists it, and `ujust provenance <path>` names the owning package.
 
@@ -156,7 +165,7 @@ and `uupd-resume.timer` enabled; user units `brew-preinstall.service` and
 
 | Recipe | Does | Why |
 | --- | --- | --- |
-| `homed-user` | Creates a LUKS homed user with subordinate IDs, and optionally names their dotfiles repository | [0017](decisions/0017-dual-boot-internal-disk.md), [0024](decisions/0024-dotfiles-apply-themselves.md) |
+| `homed-user` | Creates a LUKS homed user with subordinate IDs and zsh as their shell (or the one named), and optionally names their dotfiles repository | [0017](decisions/0017-dual-boot-internal-disk.md), [0024](decisions/0024-dotfiles-apply-themselves.md), [0026](decisions/0026-shell-and-editor.md) |
 | `brew-owner` | Hands the Homebrew prefix and timers to one user (default owner: localadmin) | [0011](decisions/0011-homebrew-single-owner.md) |
 | `windows-entry` | Re-detects Windows and rewrites its boot menu entry | [0017](decisions/0017-dual-boot-internal-disk.md) |
 | `dotfiles` | Applies or updates your dotfiles interactively, when the automatic run needs an answer | [0003](decisions/0003-two-repositories.md), [0024](decisions/0024-dotfiles-apply-themselves.md) |

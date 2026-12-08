@@ -12,7 +12,7 @@ description: >-
 
 | The thing is… | Put it in | Installed |
 |---|---|---|
-| A system package the image needs to boot or run | `build/20-packages-and-services.sh` | at build time |
+| A system package the image needs, or a CLI tool every account's dotfiles expect (zsh, Neovim, Starship, mise: [0026](../../../docs/decisions/0026-shell-and-editor.md)) | `build/70-daily-driver.sh` | at build time |
 | A CLI tool a user chooses to have | `custom/brew/*.Brewfile` | on demand, by the user |
 | A GUI application | `custom/flatpaks/*.preinstall` | on first boot |
 | A command that configures the system | `custom/ujust/*.just` | available from first login |
@@ -27,7 +27,8 @@ have, runtime for what the user chooses.
 
 ### Build-time packages
 
-`build/20-packages-and-services.sh`. Use `dnf5`, always with `-y`, and disable
+`build/70-daily-driver.sh` (`20-packages-and-services.sh` is upstream's; leave
+it alone). Use `dnf5`, always with `-y`, and disable
 any repository you enable. [build/README.md](../../../build/README.md) has the
 phase map.
 
