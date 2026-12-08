@@ -19,6 +19,6 @@ jobs:
   renovate:
     permissions:
       contents: read
-    uses: projectbluefin/actions/.github/workflows/reusable-renovate.yml@84098794cbdad50481b882d10769899f7986ee97 # v1
+    uses: projectbluefin/actions/.github/workflows/reusable-renovate.yml@14ec598c245fa5039dbc453b3dbd9a2b027ac3fe # v1
     secrets:
       renovate_token: ${{ secrets.RENOVATE_TOKEN }}
