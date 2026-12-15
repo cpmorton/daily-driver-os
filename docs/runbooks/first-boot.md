@@ -51,7 +51,7 @@ If the root isn't encrypted, first boot says so in `!!!` lines. Reinstall with
 ## After first boot (localadmin)
 
 ```bash
-ujust homed-user <name> 100G [repo]    # more users later; each gets its own encrypted home (and dotfiles)
+ujust homed-user <name> 100G [repo] [shell]    # more users later; each gets its own encrypted home (and dotfiles), and zsh unless you name a shell
 ujust restore-home <name> <folder>     # bring back a backed-up home (see home-backup.md)
 ujust disk-unlock                      # change the unlock method, or re-enroll the TPM
 ujust brew-owner <name>                # optional: let a daily user run brew install

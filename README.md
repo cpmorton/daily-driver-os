@@ -43,6 +43,9 @@ Based on `quay.io/fedora-ostree-desktops/silverblue:45` plus
 - **Claude Code CLI**, from Anthropic's signed dnf repository (stable channel),
   with machine-wide guardrails in `/etc/claude-code/managed-settings.json`
 - **gh**, **chezmoi**, **systemd-homed**, from Fedora
+- **zsh**, **Neovim**, **ripgrep**, **fd**, **lazygit** and the **tree-sitter**
+  CLI from Fedora, and **Starship** and **mise** from their own COPRs: the
+  tools a user's dotfiles configure. New daily users log in to zsh.
 - **podman-docker** and **podman-compose**: `docker` and `docker-compose` run
   rootless podman, so devcontainers work for every account with no settings
 

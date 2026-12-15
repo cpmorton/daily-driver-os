@@ -11,8 +11,10 @@ set -xeuo pipefail
 # packages and flips switches.
 #
 #   1. /opt, /usr/local, /root become real, image-owned directories
-#   2. Chrome, VS Code, gh, chezmoi, systemd-homed, and the Docker-compatible
-#      front end to rootless podman (podman-docker, podman-compose)
+#   2. Chrome, VS Code, gh, chezmoi, systemd-homed, the Docker-compatible
+#      front end to rootless podman (podman-docker, podman-compose), and the
+#      shell and editor every account's dotfiles expect (zsh, Neovim, Starship,
+#      mise and their helpers)
 #   3. root locked; first boot on tty1: hostname, localadmin's password,
 #      disk unlock and daily users, offering the machine defaults (EFI partition)
 #   4. PAM: homed + pam_access (localadmin: local logins only)
@@ -99,6 +101,30 @@ dnf5 install -y \
 # real, image-owned directory at the top of this phase; custom/files runs
 # earlier and can't place files there.
 ln -sfn /usr/bin/podman-compose /usr/local/bin/docker-compose
+
+echo "::endgroup::"
+
+echo "::group:: Shell and editor"
+
+# The tools every account's dotfiles expect, there from the first login. The
+# Homebrew prefix has one owner (decision 0011), so a Brewfile can't give them
+# to every account. Their settings stay in each user's dotfiles, and zsh is the
+# login shell for new daily users. See docs/decisions/0026-shell-and-editor.md.
+# fzf and jq come from 20-packages-and-services.sh.
+dnf5 install -y \
+	zsh \
+	neovim \
+	ripgrep \
+	fd-find \
+	lazygit \
+	tree-sitter-cli
+
+# Not in Fedora: each project's own COPR, the install route its docs give.
+# copr_install_isolated leaves the repository disabled.
+# shellcheck source=/dev/null
+source /ctx/build/copr-helpers.sh
+copr_install_isolated atim/starship starship
+copr_install_isolated jdxcode/mise mise
 
 echo "::endgroup::"
 
@@ -231,9 +257,13 @@ for dir in /opt /usr/local /root; do
 done
 test -e /usr/bin/google-chrome-stable
 test -d /opt/google/chrome
-for bin in code gh chezmoi homectl podman-compose; do
+for bin in code gh chezmoi homectl podman-compose \
+	zsh nvim rg fd lazygit tree-sitter starship mise; do
 	command -v "${bin}"
 done
+# New daily users get zsh (first-users, ujust homed-user); homectl refuses a
+# shell that isn't in /etc/shells.
+grep -qxF /usr/bin/zsh /etc/shells
 # Docker front end: the shim runs podman, compose resolves, the environment
 # points at the per-user socket, and nothing points at a rootful one.
 grep -q 'exec /usr/bin/podman' /usr/bin/docker
